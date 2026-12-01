@@ -1,5 +1,7 @@
 # Sunny's Portfolio
 
+[打开作品集首页](https://xianyun790-afk.github.io/#home)
+
 Public static website published with GitHub Pages.
 
 Local source is maintained separately; this repository contains the production build only.
