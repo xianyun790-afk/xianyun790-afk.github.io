@@ -13,25 +13,30 @@ const galleryImages = [
 const galleryMain = document.querySelector('#gallery-main');
 const galleryBlur = document.querySelector('#gallery-blur');
 const galleryButtons = [...document.querySelectorAll('.gallery-thumbs button')];
+let galleryRequest = 0;
 function showGallery(index) {
   const [original, alt] = galleryImages[index];
   const src=window.innerWidth<700 ? original.replace('.webp','-mobile.webp') : original;
+  const request = ++galleryRequest;
   galleryMain.classList.add('changing');
   const next = new Image();
   next.onload = () => {
+    if (request !== galleryRequest) return;
     galleryMain.removeAttribute('srcset');
     galleryMain.src = src;
     galleryMain.alt = alt;
     galleryBlur.style.backgroundImage = `url('${src}')`;
     galleryMain.classList.remove('changing');
+    galleryButtons.forEach((button, buttonIndex) => {
+      const selected = buttonIndex === index;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
   };
-  next.onerror=()=>galleryMain.classList.remove('changing');
+  next.onerror = () => {
+    if (request === galleryRequest) galleryMain.classList.remove('changing');
+  };
   next.src = src;
-  galleryButtons.forEach((button, buttonIndex) => {
-    const selected = buttonIndex === index;
-    button.classList.toggle('selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
 }
 galleryButtons.forEach(button => button.addEventListener('click', () => showGallery(Number(button.dataset.index))));
 
